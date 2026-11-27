@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Verificación de carnet</title>
+<style>
+  :root { --pri: #0B3D91; --ok: #0f9d58; --bad: #d93025; --gris: #5f6368; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #eef1f6; color: #1f2430; min-height: 100vh;
+    display: flex; justify-content: center; padding: 18px 12px 28px;
+  }
+  .card { width: 100%; max-width: 420px; background: #fff; border-radius: 22px; overflow: hidden;
+          box-shadow: 0 10px 30px rgba(15, 30, 60, .15); align-self: flex-start; }
+
+  .top { background: var(--pri); color: #fff; padding: 16px 18px 58px; position: relative; overflow: hidden; }
+  .top.rojo { background: var(--bad); }
+  .top.gris { background: var(--gris); }
+  .top::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.32) 45%, transparent 60%);
+    transform: translateX(-100%); animation: brillo 3.2s linear infinite; }
+  @keyframes brillo { to { transform: translateX(100%); } }
+
+  .marca { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+  .marca { gap: 14px; }
+  .marca img { height: 68px; width: auto; max-width: 150px; object-fit: contain; background: #fff;
+               border-radius: 14px; padding: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.18); flex-shrink: 0; }
+  .marca .s { font-size: 10.5px; opacity: .85; text-transform: uppercase; letter-spacing: 1.3px; }
+  .marca .g { font-weight: 700; font-size: 17px; letter-spacing: .2px; }
+
+  .estado { position: relative; z-index: 1; margin-top: 14px; display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 13px; border-radius: 999px; font-weight: 800; font-size: 12.5px; letter-spacing: .5px;
+            background: #e6f4ea; color: var(--ok); }
+  .punto { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: pulso 1.4s ease-in-out infinite; }
+  @keyframes pulso { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(1.6); } }
+
+  .foto { width: 136px; height: 136px; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 0 0 3px var(--ok);
+          margin: -52px auto 0; position: relative; z-index: 2; background: #dfe5ee; overflow: hidden;
+          display: flex; align-items: center; justify-content: center; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; }
+  .foto .ini { display: none; width: 100%; height: 100%; align-items: center; justify-content: center;
+               font-size: 44px; font-weight: 800; color: #5a6577; }
+
+  .cuerpo { padding: 12px 20px 22px; text-align: center; }
+  .nombre { font-size: 22px; font-weight: 800; margin-top: 10px; line-height: 1.2; text-transform: uppercase; }
+  .cargo { color: var(--pri); font-weight: 700; margin-top: 5px; font-size: 15px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; text-align: left; }
+  .dato { background: #f5f7fb; border-radius: 12px; padding: 10px 12px; }
+  .dato.full { grid-column: 1 / -1; }
+  .dato .l { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: #6b7486; }
+  .dato .val { font-size: 15px; font-weight: 700; margin-top: 2px; word-break: break-word; }
+  .codigo { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 2px; }
+
+  .vivo { margin-top: 16px; border: 1px dashed #c9d2e0; border-radius: 12px; padding: 10px; font-size: 12px; color: #4a5466; }
+  .vivo b { display: block; font-size: 15px; color: #1f2430; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .vivo small { display: block; margin-top: 4px; color: #8a93a3; font-size: 11px; }
+
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px;
+         border-radius: 14px; font-weight: 700; font-size: 15px; text-decoration: none; margin-top: 10px; }
+  .btn.pri { background: var(--pri); color: #fff; }
+  .btn.rojo { background: var(--bad); color: #fff; }
+  .btn.wa { background: #e7f8ee; color: #128c4a; }
+  .nota { font-size: 11.5px; color: #6b7486; margin-top: 14px; line-height: 1.45; }
+
+  .alerta { padding: 0 22px 24px; text-align: center; }
+  .ico { width: 88px; height: 88px; border-radius: 50%; margin: -46px auto 0; display: flex; align-items: center;
+         justify-content: center; font-size: 46px; font-weight: 800; color: #fff; border: 5px solid #fff;
+         position: relative; z-index: 2; background: var(--bad); }
+  .ico.gris { background: var(--gris); }
+  .alerta h1 { font-size: 22px; font-weight: 900; margin-top: 12px; color: var(--bad); letter-spacing: .3px; }
+  .alerta h1.gris { color: var(--gris); }
+  .alerta .motivo { font-size: 15px; font-weight: 600; margin-top: 8px; }
+  .alerta .aviso { font-size: 13.5px; color: #4a5466; margin-top: 10px; line-height: 1.45; }
+  .cargando { padding: 70px 20px; text-align: center; color: #6b7486; font-size: 14px; }
+  .spin { width: 38px; height: 38px; border: 4px solid #dfe5ee; border-top-color: #0B3D91; border-radius: 50%;
+          margin: 0 auto 14px; animation: girar .8s linear infinite; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+</style>
+
+</head>
+<body>
+<div class="card" id="card">
+  <div class="cargando"><div class="spin"></div>Validando carnet…</div>
+</div>
+
+<script>
+/* =====================================================================
+ *  ÚNICO DATO A CONFIGURAR: la URL /exec de tu app de Apps Script
+ *  (la misma de CONFIG › BASE_URL)
+ * ===================================================================== */
+var API_URL = 'https://script.google.com/macros/s/AKfycbwErKkP13ppV5PSMSlw-QPs5LdLitn-9q54hYs8rKAltgUEHNw6rTDKFJjveoUW2f6a/exec';
+var TELEFONO_RESPALDO = ''; // opcional: se muestra si el servicio no responde
+
+(function () {
+  var card = document.getElementById('card');
+  var id = (new URLSearchParams(location.search).get('id') || '').trim();
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function urlSegura(u) {
+    u = String(u || '');
+    return /^(https:\/\/|data:image\/|tel:)/i.test(u) ? esc(u) : '';
+  }
+  function reloj() {
+    var el = document.getElementById('reloj');
+    if (!el) return;
+    function tick() {
+      try {
+        el.textContent = new Date().toLocaleString('es-CO', {
+          weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'America/Bogota'
+        });
+      } catch (e) { el.textContent = new Date().toString(); }
+    }
+    tick(); setInterval(tick, 1000);
+  }
+
+  function render(v) {
+    var color = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.color) ? v.color : '#0B3D91';
+    document.documentElement.style.setProperty('--pri', color);
+    document.title = 'Verificación de carnet · ' + (v.grupo || '');
+    var vig = v.estado === 'VIGENTE';
+    var clase = vig ? '' : (v.estado === 'NO_VIGENTE' ? 'rojo' : 'gris');
+    var logo = urlSegura(v.logo), foto = urlSegura(v.foto), tel = urlSegura(v.telHref), wa = urlSegura(v.waHref);
+
+    var h = '<div class="top ' + clase + '"><div class="marca">' +
+      (logo ? '<img src="' + logo + '" alt="Logo">' : '') +
+      '<div><div class="s">Verificación de carnet</div><div class="g">' + esc(v.grupo) + '</div></div></div>' +
+      (vig ? '<div class="estado"><span class="punto"></span>ASESOR VERIFICADO</div>' : '') + '</div>';
+
+    if (vig) {
+      h += '<div class="foto">' +
+        (foto ? '<img src="' + foto + '" alt="Foto" onerror="this.style.display=\'none\';document.getElementById(\'ini\').style.display=\'flex\';">' +
+                '<div class="ini" id="ini">' + esc(v.iniciales) + '</div>'
+              : '<div class="ini" id="ini" style="display:flex">' + esc(v.iniciales) + '</div>') +
+        '</div><div class="cuerpo">' +
+        '<div class="nombre">' + esc(v.nombre) + '</div><div class="cargo">' + esc(v.cargo) + '</div>' +
+        '<div class="grid">' +
+        '<div class="dato"><div class="l">Identificación</div><div class="val">' + esc(v.cedula) + '</div></div>' +
+        (v.rh ? '<div class="dato"><div class="l">RH</div><div class="val">' + esc(v.rh) + '</div></div>' : '') +
+        '<div class="dato"><div class="l">Equipo</div><div class="val">' + esc(v.equipo || '—') + '</div></div>' +
+        '<div class="dato' + (v.rh ? '' : ' full') + '"><div class="l">Empresa</div><div class="val">' + esc(v.empresa || '—') + '</div></div>' +
+        '<div class="dato full"><div class="l">Código de carnet</div><div class="val codigo">' + esc(v.id) + '</div></div>' +
+        '</div>' +
+        '<div class="vivo">Consulta en vivo<b id="reloj">—</b><small>Validado por el servidor: ' + esc(v.servidor) + '</small></div>' +
+        (tel ? '<a class="btn pri" href="' + tel + '">📞 Llamar para validar · ' + esc(v.telefono) + '</a>' : '') +
+        (wa ? '<a class="btn wa" href="' + wa + '" target="_blank" rel="noopener">💬 Validar por WhatsApp</a>' : '') +
+        '<p class="nota">' + esc(v.pie || 'Si la persona que presenta este carnet no coincide con la foto, no lo reconozca como válido y comuníquese a la línea de validación.') + '</p>' +
+        '</div>';
+    } else {
+      var nv = v.estado === 'NO_VIGENTE';
+      h += '<div class="alerta">' +
+        '<div class="ico ' + (nv ? '' : 'gris') + '">' + (nv ? '✕' : '?') + '</div>' +
+        '<h1 class="' + (nv ? '' : 'gris') + '">' + (nv ? 'CARNET NO VIGENTE' : 'CARNET NO VÁLIDO') + '</h1>' +
+        '<p class="motivo">' + esc(v.motivo) + '</p>' +
+        '<p class="aviso">No reconozca a quien presenta este carnet como asesor(a) comercial de ' + esc(v.grupo) + '. Si tiene dudas, comuníquese con nosotros.</p>' +
+        '<div class="vivo">Código consultado: <span class="codigo">' + esc(v.id) + '</span><b id="reloj">—</b><small>Validado por el servidor: ' + esc(v.servidor) + '</small></div>' +
+        (tel ? '<a class="btn rojo" href="' + tel + '">📞 Reportar · ' + esc(v.telefono) + '</a>' : '') +
+        (wa ? '<a class="btn wa" href="' + wa + '" target="_blank" rel="noopener">💬 Reportar por WhatsApp</a>' : '') +
+        '</div>';
+    }
+    card.innerHTML = h;
+    reloj();
+  }
+
+  function fallo() {
+    card.innerHTML = '<div class="top gris"><div class="marca"><div><div class="s">Verificación de carnet</div>' +
+      '<div class="g">Servicio no disponible</div></div></div></div>' +
+      '<div class="alerta"><div class="ico gris">!</div><h1 class="gris">NO SE PUDO VALIDAR</h1>' +
+      '<p class="motivo">Revise su conexión a internet e intente de nuevo.</p>' +
+      '<a class="btn pri" href="javascript:location.reload()">↻ Reintentar</a>' +
+      (TELEFONO_RESPALDO ? '<a class="btn rojo" href="tel:' + esc(TELEFONO_RESPALDO.replace(/[^0-9+]/g, '')) + '">📞 Validar por teléfono · ' + esc(TELEFONO_RESPALDO) + '</a>' : '') +
+      '</div>';
+  }
+
+  // credentials: 'omit' → no envía las sesiones de Google del celular (evita el error "/u/1/" con varias cuentas)
+  fetch(API_URL + '?formato=json&id=' + encodeURIComponent(id), { credentials: 'omit', cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(render)
+    .catch(fallo);
+})();
+</script>
+</body>
+</html>
